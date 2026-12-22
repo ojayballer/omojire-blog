@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>sg3x: Building an Alias-Free GAN from the Paper Up</title>
 
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,300;8..60,400;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;500;600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-
 <script>
 MathJax = {
   tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']], tags: 'ams' },
@@ -15,230 +13,7 @@ MathJax = {
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
 
-<style>
-:root {
-  --bg: #faf8f4;
-  --text: #2c2c2c;
-  --text-muted: #6b6b6b;
-  --text-light: #9a9a9a;
-  --accent-blue: #3178c6;
-  --border: #e0dbd2;
-  --code-bg: #f5f2ec;
-  --code-text: #2c2c2c;
-}
-
-*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
-body {
-  font-family: 'Source Serif 4', Georgia, serif;
-  background: var(--bg);
-  color: var(--text);
-  font-size: 16px;
-  line-height: 1.7;
-  -webkit-font-smoothing: antialiased;
-}
-
-.article-container {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 40px 24px 80px;
-}
-
-/* Hero */
-.hero {
-  text-align: center;
-  padding: 60px 0 40px;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 48px;
-}
-.hero h1 {
-  font-family: 'DM Sans', sans-serif;
-  font-size: 2.4em;
-  font-weight: 700;
-  line-height: 1.15;
-  color: var(--text);
-  margin-bottom: 14px;
-  letter-spacing: -0.02em;
-}
-.hero .subtitle {
-  font-size: 1.05em;
-  color: var(--text-muted);
-  font-weight: 300;
-  margin-bottom: 16px;
-}
-.hero .meta {
-  font-family: 'DM Sans', sans-serif;
-  font-size: 0.85em;
-  color: var(--text-light);
-  letter-spacing: 0.04em;
-}
-.hero .meta a { color: var(--accent-blue); text-decoration: none; }
-.hero .meta a:hover { text-decoration: underline; }
-
-/* Headings */
-h2 {
-  font-family: 'DM Sans', sans-serif;
-  font-size: 1.35em;
-  font-weight: 700;
-  color: var(--text);
-  margin: 48px 0 20px;
-  padding-bottom: 10px;
-  border-bottom: 2px solid var(--border);
-  letter-spacing: -0.01em;
-}
-h3 {
-  font-family: 'DM Sans', sans-serif;
-  font-size: 1.15em;
-  font-weight: 600;
-  color: var(--text);
-  margin: 32px 0 14px;
-}
-
-p { margin-bottom: 16px; }
-
-/* Code blocks */
-pre {
-  background: var(--code-bg);
-  border-radius: 8px;
-  padding: 20px 24px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  margin: 24px 0;
-  border: 1px solid var(--border);
-  scrollbar-width: none;
-}
-pre::-webkit-scrollbar { display: none; }
-pre code {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.78em;
-  line-height: 1.65;
-  color: var(--code-text);
-  white-space: pre;
-}
-.kw { color: #7c5cbf; }
-.fn { color: #3178c6; }
-.st { color: #2d9e6e; }
-.cm { color: #9a9a9a; font-style: italic; }
-.nb { color: #c59a2e; }
-.op { color: #6b6b6b; }
-.sf { color: #d64045; }
-.nn { color: #7c5cbf; }
-
-code:not(pre code) {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.85em;
-  background: rgba(49, 120, 198, 0.08);
-  color: var(--accent-blue);
-  padding: 2px 7px;
-  border-radius: 4px;
-}
-
-/* Images */
-.img-block {
-  margin: 32px 0;
-  text-align: center;
-}
-.img-block img {
-  max-width: 100%;
-  border-radius: 10px;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.1);
-  border: 1px solid var(--border);
-}
-.img-block .caption {
-  font-family: 'DM Sans', sans-serif;
-  font-size: 0.85em;
-  color: var(--text-muted);
-  margin-top: 12px;
-  font-style: italic;
-}
-
-/* Video embed */
-.video-block {
-  margin: 32px 0;
-  text-align: center;
-}
-.video-block iframe {
-  width: 100%;
-  max-width: 640px;
-  height: 360px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  box-shadow: 0 4px 24px rgba(0,0,0,0.1);
-}
-
-/* Math */
-.math-block {
-  margin: 24px 0;
-  padding: 16px;
-  background: rgba(49, 120, 198, 0.03);
-  border-radius: 10px;
-  border: 1px solid rgba(49, 120, 198, 0.08);
-  overflow-x: auto;
-  text-align: center;
-}
-
-/* Log output */
-.log-block {
-  background: var(--code-bg);
-  border-radius: 8px;
-  padding: 16px 20px;
-  margin: 24px 0;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.78em;
-  line-height: 1.7;
-  color: var(--text-muted);
-  overflow-x: auto;
-  border: 1px solid var(--border);
-}
-
-/* Links, hr, refs */
-a { color: var(--accent-blue); text-decoration: none; }
-a:hover { text-decoration: underline; }
-
-hr {
-  border: none;
-  height: 1px;
-  background: var(--border);
-  margin: 48px 0;
-}
-
-.references {
-  margin: 48px 0 0;
-  padding-top: 28px;
-  border-top: 1px solid var(--border);
-}
-.references h3 {
-  font-family: 'DM Sans', sans-serif;
-  font-weight: 700;
-  margin-bottom: 16px;
-}
-.references ol {
-  padding-left: 20px;
-  font-size: 0.9em;
-  line-height: 1.8;
-}
-
-.footer-bar {
-  text-align: center;
-  padding: 32px 0;
-  margin-top: 32px;
-}
-.footer-bar a {
-  font-family: 'DM Sans', sans-serif;
-  font-weight: 600;
-  font-size: 0.9em;
-  color: var(--accent-blue);
-}
-
-@media (max-width: 600px) {
-  body { font-size: 14px; }
-  .hero h1 { font-size: 1.5em; }
-  pre { padding: 14px 14px; }
-  pre code { font-size: 0.72em; }
-  .article-container { padding: 16px 14px 50px; }
-  .video-block iframe { height: 200px; }
-}
-</style>
+<link rel="stylesheet" href="post.css">
 </head>
 <body>
 <div class="article-container">
@@ -256,12 +31,12 @@ hr {
 </div>
 
 
-<h2>The Texture That Won't Move</h2>
+<h2 id="texture">The Texture That Won't Move</h2>
 
 <p>If you turn your head your nose moves with it. Everything on an object moves together as one. Older GANs do not get this right. The textures in the generated images are glued to the pixel grid instead of being attached to the object, so when the object moves the textures stay behind. This is called texture sticking, and you can see it in the video below.</p>
 
 <div class="video-block">
-  <iframe src="https://www.youtube.com/embed/-2hLdOonvK0" frameborder="0" allowfullscreen></iframe>
+  <iframe title="Texture sticking video" src="https://www.youtube.com/embed/-2hLdOonvK0" frameborder="0" allowfullscreen></iframe>
 </div>
 
 <p>What we want is a property called translational equivariance. What I mean by that is, if the input is shifted by a certain amount, the output should also be shifted by that exact same amount. Previous GAN generators do not have this property, and there are a few reasons why.</p>
@@ -280,7 +55,7 @@ hr {
 
 <hr>
 
-<h2>Ghosts in the Pixel Grid</h2>
+<h2 id="signal">Ghosts in the Pixel Grid</h2>
 
 <p>StyleGAN3 treats every feature map as a set of discrete samples from an underlying continuous signal. It does this at every single layer inside the network.</p>
 
@@ -309,7 +84,7 @@ $$z(x) = (\varphi_s * Z)(x)$$
 
 <hr>
 
-<h2>Alias-Free by Design</h2>
+<h2 id="design">Alias-Free by Design</h2>
 
 <p>In this section I will go through how the StyleGAN3 generator was redesigned from the StyleGAN2 generator.</p>
 
@@ -329,7 +104,7 @@ $$z(x) = (\varphi_s * Z)(x)$$
 
 <hr>
 
-<h2>In JAX</h2>
+<h2 id="jax">In JAX</h2>
 
 <p>I built this from scratch in JAX and wrote every layer from the paper. When I got stuck on details, like the clamp value and how the filters are designed, I checked what NVIDIA does and matched it.</p>
 
@@ -415,7 +190,7 @@ $$z(x) = (\varphi_s * Z)(x)$$
 
 <hr>
 
-<h2>Where Everything Went to Die</h2>
+<h2 id="bugs">Where Everything Went to Die</h2>
 
 <p>Now this is the part where everything went wrong. Building a StyleGAN3 from scratch sounds impressive until you are staring at cat shaped blobs wondering why your anti-aliasing does literally nothing. These are the three bugs that taught me the most.</p>
 
@@ -467,7 +242,7 @@ step 1200|D:0.0312</div>
 
 <hr>
 
-<h2>Results</h2>
+<h2 id="results">Results</h2>
 
 <p>I trained on a TPU v5e-8 with a batch size of 32. The dataset was AFHQv2 cats, 2000 images at 128x128 with horizontal flips for a total effective size of 4000. The generator uses 11 synthesis layers with a channel schedule of 512 to 256, z_dim and w_dim of 512, and Fourier feature input at initial resolution 16x16. The discriminator is the same residual architecture from StyleGAN2 with minibatch standard deviation. Training ran for approximately 46,000 steps which is roughly 1470 kimg across about three weeks of sessions.</p>
 
@@ -495,7 +270,7 @@ step 1200|D:0.0312</div>
 
 <hr>
 
-<h2>Reflections</h2>
+<h2 id="reflections">Reflections</h2>
 
 <p>If you look at my trash folder right now it is full of stylegan3.zip files. They all have the same name because the workflow was, change something in the code, delete the old zip, create a new one, upload it to Kaggle, run it on TPU, watch it fail, repeat.</p>
 
@@ -531,5 +306,6 @@ step 1200|D:0.0312</div>
 </div>
 
 </div>
+<script src="post.js"></script>
 </body>
 </html>
