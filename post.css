@@ -71,7 +71,7 @@ code:not(pre code) { padding: 1px 5px; border-radius: 2px; background: #f4f3ee; 
 figure:not(.wide) { margin: 40px 0; }
 .img-block img, figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 6px; }
 .caption, figcaption { max-width: 600px; margin: 14px auto 0; color: var(--soft); font-size: 16px; line-height: 1.45; text-align: center; text-wrap: pretty; }
-figure:not(.wide) img[style] { width: 100%; }
+figure img[style^="max-width"] { width: 100%; }
 figcaption strong { color: var(--ink); }
 .video-block iframe { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; border-radius: 6px; background: #111; }
 .article-container > svg { display: block; margin: 36px 0 !important; }
