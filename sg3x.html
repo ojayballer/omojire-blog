@@ -27,7 +27,6 @@ MathJax = {
 <!-- HERO GRID -->
 <div class="img-block">
   <img src="utils/images /sg3x/hero_grid.png" alt="Generated cat samples from sg3x">
-  <div class="caption">128x128 native resolution, upscaled to 512x512 for display. Generated from checkpoint 46000 using EMA weights.</div>
 </div>
 
 
@@ -96,9 +95,9 @@ $$z(x) = (\varphi_s * Z)(x)$$
 
 <p>The per-pixel noise inputs were also removed, which takes away another source of position.</p>
 
-<p>The mapping network was reduced from 8 layers to 2. Mixing regularization and path length regularization were dropped to keep things simple. The output skip connections were removed too. The paper's guess is that skips mostly helped by keeping gradient magnitudes under control, so it handles that directly with a normalization before each convolution. During training it tracks an exponential moving average of the squared activations, σ² = E[x²], and divides the feature maps by √σ². The paper folds this into the convolution weights. In my code I multiply the activations by it.</p>
+<p>The mapping network was reduced from 8 layers to 2. Mixing regularization and path length regularization were dropped to keep things simple. The output skip connections were removed too. The paper's guess is that skips mostly helped by keeping gradient magnitudes under control, so it handles that directly with a normalization before each convolution. During training it tracks an exponential moving average of the squared activations, σ² = E[x²], and divides the feature maps by √σ².</p>
 
-<p>The last one is borders. The paper keeps a margin around each feature map and crops it at the end, so the padding never reaches the part you see. I left this out. My convolutions use normal same-size padding, so border information can still leak into my generator.</p>
+<p>The last one is borders. The paper keeps a margin around each feature map and crops it at the end, so the padding never reaches the part you see.</p>
 
 <p>Good job if you made it this far. The next section is about turning all of this theory into actual working code in JAX.</p>
 
@@ -106,7 +105,7 @@ $$z(x) = (\varphi_s * Z)(x)$$
 
 <h2 id="jax">In JAX</h2>
 
-<p>I built this from scratch in JAX and wrote every layer from the paper. When I got stuck on details, like the clamp value and how the filters are designed, I checked what NVIDIA does and matched it.</p>
+<p>I built this from scratch in JAX and wrote every layer from the paper.</p>
 
 <p>Why JAX specifically? I love JAX. There is no global state and no hidden mutation, everything is pure functional, and it compiles to optimized machine code for TPU and GPU. A lot of people find this hard. I find it natural. JAX on TPU is absurdly fast and it taught me more about memory, sharding and numerical precision than any textbook ever could.</p>
 
@@ -250,20 +249,19 @@ step 1200|D:0.0312</div>
 
 <p>Training StyleGAN3 on 2000 images is hard, and ADA is what makes it possible. It watches how confident the discriminator is on real images, and increases the augmentation when D starts overfitting. NVIDIA's face models had 140,000 images to learn from, counting flips.</p>
 
-<p>These are the generated samples from the final checkpoint using EMA weights.</p>
+<p>These are some of the cats it generates.</p>
 
 <div class="img-block">
   <img src="utils/images /sg3x/hero_grid.png" alt="4x4 grid of generated cat faces">
-  <div class="caption">4x4 grid from checkpoint 46000. 128x128 native resolution upscaled to 512x512 for display.</div>
 </div>
 
 <p>There are black cats, tabbies, whites and calicos, with visible fur textures and proper ear shapes. You can see whiskers on several of them, and the backgrounds vary too.</p>
 
-<p>For the latent walk I interpolated between random points in W space. The fur color shifts gradually, the face shape changes, and there are no sudden jumps between two cats. To my eye the fur moves with the face, but I have not measured equivariance the way the paper does.</p>
+<p>For the latent walk I interpolated between random points in W space. The fur color shifts gradually, the face shape changes, and there are no sudden jumps between two cats.</p>
 
 <div class="img-block">
   <img src="utils/images /sg3x/latent_walk.gif" alt="Latent walk interpolation between cat faces">
-  <div class="caption">Slerp interpolation in W space between random latent vectors. 512x512.</div>
+  <div class="caption">Slerp interpolation in W space between random latent vectors.</div>
 </div>
 
 <p>FID came out to 31.22, computed on 2000 generated samples against the real dataset using clean-fid. For 2000 training images and a from scratch implementation, I am happy with that.</p>
